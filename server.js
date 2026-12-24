@@ -5,17 +5,20 @@ const rateLimit = require('express-rate-limit');
 const crypto = require('node:crypto');
 const path = require('node:path');
 const fs = require('node:fs');
-const { db, saveDb, newId, addTransaction, hashPassword, verifyPassword, ensureAdminFromEnv } = require('./src/store');
+const { db, saveDb, newId, addTransaction, hashPassword, verifyPassword, ensureAdminFromEnv, ensureDemoJobs } = require('./src/store');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const SESSION_SECRET = process.env.SESSION_SECRET || 'local-demo-secret-change-this-before-deploying';
+if (process.env.NODE_ENV === 'production' && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32 || SESSION_SECRET === 'local-demo-secret-change-this-before-deploying')) {
+  throw new Error('Production requires a private SESSION_SECRET with at least 32 characters. Set it in your hosting environment.');
+}
 const COOKIE_NAME = 'workdollar_session';
 
 app.disable('x-powered-by');
 app.use(helmet({ contentSecurityPolicy: { directives: {
   defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'"], imgSrc: ["'self'", 'data:'], connectSrc: ["'self'"],
-  fontSrc: ["'self'", 'data:'], objectSrc: ["'none'"], frameAncestors: ["'none'"], upgradeInsecureRequests: null
+  fontSrc: ["'self'", 'data:'], styleSrcAttr: ["'unsafe-inline'"], objectSrc: ["'none'"], frameAncestors: ["'none'"], baseUri: ["'self'"], formAction: ["'self'"], upgradeInsecureRequests: null
 }} }));
 app.use(express.json({ limit: '150kb' }));
 app.use(express.urlencoded({ extended: false, limit: '20kb' }));
@@ -83,7 +86,7 @@ function publicJob(job, viewerId) {
     canApply: Boolean(viewerId && job.posterId !== viewerId && job.status === 'open' && !proposal) };
 }
 function canAccessJob(user, job) {
-  return job && (job.posterId === user.id || job.assignedTo === user.id || db.proposals.some(p => p.jobId === job.id && p.freelancerId === user.id));
+  return job && (job.posterId === user.id || job.assignedTo === user.id || (job.isDemo && user.role === 'admin') || db.proposals.some(p => p.jobId === job.id && p.freelancerId === user.id));
 }
 function addNotice(userId, title, body, link = '') {
   db.notifications.unshift({ id: newId(), userId, title, body, link, read: false, createdAt: new Date().toISOString() });
@@ -92,6 +95,8 @@ function addNotice(userId, title, body, link = '') {
 function fail(res, status, message) { return res.status(status).json({ error: message }); }
 
 ensureAdminFromEnv();
+const seededDemoJobs = ensureDemoJobs();
+if (seededDemoJobs) console.log('Added ' + seededDemoJobs + ' WorkDollar demo sample jobs.');
 
 // Auth
 app.post('/api/auth/register', (req, res) => {
@@ -154,7 +159,7 @@ app.get('/api/jobs', (req, res) => {
 });
 app.get('/api/freelancers', (req, res) => {
   const search = text(req.query.search, 100).toLowerCase();
-  const users = db.users.filter(u => u.status === 'active' && u.role !== 'admin' &&
+  const users = db.users.filter(u => u.status === 'active' && u.role === 'user' &&
     (!search || `${u.name} ${u.country} ${(u.skills || []).join(' ')}`.toLowerCase().includes(search)))
     .slice(0, 100).map(u => ({ id: u.id, name: u.name, country: u.country, skills: u.skills || [], bio: u.bio || '', totalEarned: u.totalEarned || 0 }));
   res.json({ freelancers: users });
@@ -187,7 +192,11 @@ app.get('/api/my/jobs', auth, (req, res) => {
 app.get('/api/jobs/:id', auth, (req, res) => {
   const job = db.jobs.find(j => j.id === req.params.id);
   if (!job) return fail(res, 404, 'Job not found.');
-  res.json({ job: publicJob(job, req.user.id), proposals: db.proposals.filter(p => p.jobId === job.id).map(p => ({ ...p, freelancer: safeUser(db.users.find(u => u.id === p.freelancerId)) })) });
+  const canManage = job.posterId === req.user.id || (job.isDemo && req.user.role === 'admin');
+  const visibleProposals = db.proposals.filter(p => p.jobId === job.id && (canManage || p.freelancerId === req.user.id));
+  const resultJob = publicJob(job, req.user.id);
+  if (req.user.role === 'admin') resultJob.canApply = false;
+  res.json({ job: resultJob, proposals: visibleProposals.map(p => ({ ...p, freelancer: safeUser(db.users.find(u => u.id === p.freelancerId)) })) });
 });
 app.post('/api/jobs/:id/apply', auth, (req, res) => {
   const job = db.jobs.find(j => j.id === req.params.id);
@@ -205,7 +214,7 @@ app.post('/api/jobs/:id/apply', auth, (req, res) => {
 app.post('/api/jobs/:id/award/:proposalId', auth, (req, res) => {
   const job = db.jobs.find(j => j.id === req.params.id);
   const proposal = db.proposals.find(p => p.id === req.params.proposalId && p.jobId === req.params.id);
-  if (!job || job.posterId !== req.user.id) return fail(res, 403, 'Only the job owner can choose a freelancer.');
+  if (!job || (job.posterId !== req.user.id && !(job.isDemo && req.user.role === 'admin'))) return fail(res, 403, 'Only the job owner can choose a freelancer. Admins can manage clearly labeled demo sample jobs.');
   if (job.status !== 'open' || !proposal || proposal.status !== 'pending') return fail(res, 400, 'This proposal can no longer be selected.');
   proposal.status = 'accepted';
   job.status = 'in_progress'; job.assignedTo = proposal.freelancerId; job.updatedAt = new Date().toISOString();
@@ -228,7 +237,7 @@ app.post('/api/jobs/:id/submit', auth, (req, res) => {
 });
 app.post('/api/jobs/:id/approve', auth, (req, res) => {
   const job = db.jobs.find(j => j.id === req.params.id);
-  if (!job || job.posterId !== req.user.id) return fail(res, 403, 'Only the job owner can approve the delivery.');
+  if (!job || (job.posterId !== req.user.id && !(job.isDemo && req.user.role === 'admin'))) return fail(res, 403, 'Only the job owner can approve the delivery. Admins can approve clearly labeled demo sample jobs.');
   if (job.status !== 'review' || !job.assignedTo) return fail(res, 400, 'There is no delivery awaiting approval.');
   const worker = db.users.find(u => u.id === job.assignedTo);
   if (!worker) return fail(res, 404, 'Freelancer account not found.');
@@ -307,9 +316,9 @@ app.patch('/api/profile', auth, (req, res) => {
 
 // Admin tools
 app.get('/api/admin/overview', auth, admin, (req, res) => {
-  res.json({ counts: { users: db.users.length, jobs: db.jobs.length, openJobs: db.jobs.filter(j => j.status === 'open').length,
+  res.json({ counts: { users: db.users.filter(u => u.role !== 'demo').length, jobs: db.jobs.length, demoJobs: db.jobs.filter(j => j.isDemo).length, openJobs: db.jobs.filter(j => j.status === 'open').length,
     activeJobs: db.jobs.filter(j => ['in_progress','review'].includes(j.status)).length, completed: db.jobs.filter(j => j.status === 'completed').length },
-    users: db.users.map(safeUser).sort((a,b) => new Date(b.createdAt)-new Date(a.createdAt)).slice(0, 100),
+    users: db.users.filter(u => u.role !== 'demo').map(safeUser).sort((a,b) => new Date(b.createdAt)-new Date(a.createdAt)).slice(0, 100),
     jobs: db.jobs.slice(0, 100).map(j => publicJob(j, req.user.id)), categories: db.categories,
     settings: { commissionPercent: db.settings.commissionPercent, signupDemoCredit: db.settings.signupDemoCredit, demoPlatformRevenue: db.settings.demoPlatformRevenue || 0 } });
 });
