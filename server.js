@@ -109,9 +109,10 @@ app.post('/api/auth/register', (req, res) => {
   if (name.length < 2) return fail(res, 400, 'Please enter your full name.');
   if (!/^\S+@\S+\.\S+$/.test(userEmail)) return fail(res, 400, 'Enter a valid email address.');
   if (!country) return fail(res, 400, 'Please select your country.');
-  if (phone.length < 5) return fail(res, 400, 'Enter a valid phone number.');
+  if (phone && phone.length < 5) return fail(res, 400, 'Enter a valid phone number or leave it blank.');
   if (password.length < 8) return fail(res, 400, 'Password must be at least 8 characters.');
-  if (!req.body.acceptTerms) return fail(res, 400, 'Please accept the Terms and Privacy Policy.');
+  if (req.body.confirmAdult !== true) return fail(res, 403, 'This demo preview is only for people aged 18 or older.');
+  if (req.body.acceptTerms !== true) return fail(res, 400, 'Please accept the Terms and Privacy Policy.');
   if (db.users.some(u => u.email === userEmail)) return fail(res, 409, 'An account with this email already exists.');
   const referrer = referralCode ? db.users.find(u => u.referralCode === referralCode) : null;
   const user = { id: newId(), name, email: userEmail, country, phone, referralCode: `WD${crypto.randomBytes(3).toString('hex').toUpperCase()}`,
@@ -373,7 +374,7 @@ app.patch('/api/admin/jobs/:id/status', auth, admin, (req, res) => {
   job.status = req.body.status; job.updatedAt = new Date().toISOString(); saveDb(); res.json({ job: publicJob(job, req.user.id) });
 });
 
-app.get('/api/health', (req, res) => res.json({ ok: true, app: 'WorkDollar', mode: 'demo-wallet', timestamp: new Date().toISOString() }));
+app.get('/api/health', (req, res) => res.json({ ok: true, app: 'WorkDollar', mode: 'public-demo-preview', realPayments: false, timestamp: new Date().toISOString() }));
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 app.use((err, req, res, next) => { console.error(err); res.status(500).json({ error: 'Something went wrong. Please try again.' }); });
