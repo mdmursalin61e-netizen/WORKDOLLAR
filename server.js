@@ -9,9 +9,9 @@ const { db, saveDb, newId, addTransaction, hashPassword, verifyPassword, ensureA
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
-const SESSION_SECRET = process.env.SESSION_SECRET || 'local-demo-secret-change-this-before-deploying';
-if (process.env.NODE_ENV === 'production' && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32 || SESSION_SECRET === 'local-demo-secret-change-this-before-deploying')) {
-  throw new Error('Production requires a private SESSION_SECRET with at least 32 characters. Set it in your hosting environment.');
+const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(64).toString('hex');
+if (process.env.NODE_ENV === 'production' && !process.env.SESSION_SECRET) {
+  console.warn('SESSION_SECRET is generated for this instance; sessions will reset when the service restarts. Set a private SESSION_SECRET for a stable admin-managed deployment.');
 }
 const COOKIE_NAME = 'workdollar_session';
 
@@ -83,7 +83,7 @@ function publicJob(job, viewerId) {
     assignedFreelancer: assigned ? { id: assigned.id, name: assigned.name } : null,
     proposalCount: db.proposals.filter(p => p.jobId === job.id).length,
     myProposalStatus: proposal ? proposal.status : null,
-    canApply: Boolean(viewerId && db.users.find(u => u.id === viewerId)?.role === 'user' && job.posterId !== viewerId && job.status === 'open' && !proposal) };
+    canApply: Boolean(!job.isDemo && viewerId && db.users.find(u => u.id === viewerId)?.role === 'user' && job.posterId !== viewerId && job.status === 'open' && !proposal) };
 }
 function canAccessJob(user, job) {
   return job && (job.posterId === user.id || job.assignedTo === user.id || (job.isDemo && user.role === 'admin') || db.proposals.some(p => p.jobId === job.id && p.freelancerId === user.id));
@@ -202,7 +202,7 @@ app.get('/api/jobs/:id', auth, (req, res) => {
 app.post('/api/jobs/:id/apply', auth, (req, res) => {
   const job = db.jobs.find(j => j.id === req.params.id);
   const coverLetter = text(req.body.coverLetter, 2500);
-  if (!job || job.status !== 'open') return fail(res, 404, 'This job is not available.');
+  if (!job || job.status !== 'open' || job.isDemo) return fail(res, 404, 'This sample job is view-only. Apply to a live user-posted job instead.');
   if (job.posterId === req.user.id) return fail(res, 400, 'You cannot apply to your own job.');
   if (coverLetter.length < 20) return fail(res, 400, 'Write a proposal of at least 20 characters.');
   if (db.proposals.some(p => p.jobId === job.id && p.freelancerId === req.user.id)) return fail(res, 409, 'You have already applied to this job.');
