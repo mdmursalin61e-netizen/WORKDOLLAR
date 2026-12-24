@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-const DB_PATH = path.join(__dirname, '..', 'data', 'db.json');
+const DB_PATH = process.env.WORKDOLLAR_DB_PATH ? path.resolve(process.env.WORKDOLLAR_DB_PATH) : path.join(__dirname, '..', 'data', 'db.json');
 
 const DEFAULT_CATEGORIES = [
   'Web Development', 'Graphic Design', 'Video Editing', 'Writing & Translation',
