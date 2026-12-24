@@ -81,6 +81,7 @@ async function main() {
       country: 'Bangladesh',
       phone: '+880 1700000000',
       password: 'Freelancer-Test-2026!',
+      confirmAdult: true,
       acceptTerms: true
     }
   });
