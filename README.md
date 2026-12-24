@@ -1,6 +1,6 @@
 # WorkDollar — Global Freelance Marketplace Starter
 
-এই ZIP-টি আপনার দেওয়া স্ক্রিনশটের ধারণা অনুসারে তৈরি একটি চালু করা যায় এমন প্রাথমিক প্রজেক্ট। ডিজাইনে সাদা-সবুজ রঙ, Create Account / Login পেজ, লগইনের পর marketplace dashboard এবং job list রাখা হয়েছে। এটি এখন লোকাল কম্পিউটারে চালিয়ে পরীক্ষা করার জন্য।
+এই Repository-টি আপনার দেওয়া স্ক্রিনশটের ধারণা অনুসারে তৈরি একটি চালু করা যায় এমন marketplace prototype। ডিজাইনে সাদা-সবুজ রঙ, Create Account / Login পেজ, লগইনের পর marketplace dashboard এবং job list রাখা হয়েছে। এটি এখন লোকাল কম্পিউটারে চালিয়ে পরীক্ষা করার জন্য।
 
 ## কী কী কাজ করে
 
@@ -17,6 +17,10 @@
 - Profile bio, country এবং skills edit
 - Admin panel: users suspend/activate, demo credit adjust, category add/remove, job pause/reopen এবং platform demo settings
 - Responsive layout: desktop, tablet ও mobile
+- 25টি clearly labeled demo sample project (web, design, video, writing, marketing, virtual assistance, mobile, data, audio, business)
+- Demo sample projects automatically seed when the server starts; repeatable command: `npm run demo:seed`
+- Admin can review demo proposals, select a freelancer, and approve demo deliveries to test the complete workflow
+- `npm run check` performs Node.js syntax checks for the server and frontend
 
 ## গুরুত্বপূর্ণ সীমা
 
@@ -88,6 +92,24 @@ workdollar-starter/
 ├─ README.md
 └─ server.js             # API and web server
 ```
+
+## Demo sample jobs
+
+প্রথমবার server চালুর সময় ২৫টি sample job স্বয়ংক্রিয়ভাবে যোগ হয়। এগুলো `WorkDollar Demo Studio` নামে স্পষ্টভাবে চিহ্নিত একটি demo client-এর sample listing; প্রকৃত কোনো গ্রাহকের job নয়। নতুন sample job seed করতে চাইলে server বন্ধ করে চালান:
+
+```powershell
+npm run demo:seed
+```
+
+একই command একাধিকবার চালালেও একই ২৫টি sample listing duplicate হবে না। একজন user এই demo job-এ proposal দিতে পারে। Admin Panel থেকে job-এর `Review` খুলে proposal বেছে নিয়ে demo workflow পরীক্ষা করা যায়। Demo jobs-এর review/award শুধুমাত্র admin account-এর জন্য চালু।
+
+## Code checks
+
+```powershell
+npm run check
+```
+
+This checks JavaScript syntax for the server, frontend, store, and scripts. A GitHub Actions workflow also runs these checks on pushes and pull requests.
 
 ## পরের ধাপে
 
