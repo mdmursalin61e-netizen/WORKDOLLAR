@@ -2,6 +2,12 @@
 
 এই Repository-টি আপনার দেওয়া স্ক্রিনশটের ধারণা অনুসারে তৈরি একটি চালু করা যায় এমন marketplace prototype। ডিজাইনে সাদা-সবুজ রঙ, Create Account / Login পেজ, লগইনের পর marketplace dashboard এবং job list রাখা হয়েছে। এটি এখন লোকাল কম্পিউটারে চালিয়ে পরীক্ষা করার জন্য।
 
+## Public demo preview notice
+
+This Render deployment is a **temporary public demo preview**, not a production hiring or payment platform. Visitors must be 18 or older to create an account. Use test-only names and email addresses; do not submit real phone numbers, identity documents, financial details, passwords used elsewhere, or confidential client information. The free web service uses an ephemeral filesystem, so accounts, messages, proposals, and other activity can reset when the service sleeps, restarts, or redeploys. It has no durable database or backups. Do not rely on it for real projects, contracts, employment, or payments.
+
+A durable public launch requires a separately approved paid database/hosting budget, migration and tested backups, email verification, security/privacy/legal review, support and dispute processes, and proper adult-operated compliance. No real-money payments or withdrawals are enabled.
+
 ## কী কী কাজ করে
 
 - Account registration এবং login/logout
