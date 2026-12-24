@@ -410,7 +410,7 @@ document.addEventListener('change', event => {
 async function boot() {
   try {
     await loadCategories();
-    const requestedPage = location.pathname.replace(/^\\/+|\\/+$/g, '').toLowerCase();
+    const requestedPage = location.pathname.split('/').filter(Boolean).join('/').toLowerCase();
     try {
       await refreshMe();
       state.page = requestedPage === 'admin' && state.user.role === 'admin' ? 'admin' : 'home';
@@ -427,7 +427,7 @@ async function boot() {
   }
 }
 window.addEventListener('popstate', () => {
-  const requestedPage = location.pathname.replace(/^\\/+|\\/+$/g, '').toLowerCase();
+  const requestedPage = location.pathname.split('/').filter(Boolean).join('/').toLowerCase();
   if (!state.user) {
     state.page = ['login','register'].includes(requestedPage) ? requestedPage : 'login';
     render();
