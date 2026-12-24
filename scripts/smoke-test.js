@@ -88,11 +88,36 @@ async function main() {
   const freelancerCookie = cookieFrom(register.response);
   assert.ok(freelancerCookie.includes('workdollar_session='), 'registration should set a session cookie');
 
-  const chosenJob = listing.payload.jobs[0];
+  const clientRegister = await request('/api/auth/register', {
+    method: 'POST',
+    body: {
+      name: 'CI Test Client',
+      email: 'client-' + crypto.randomBytes(3).toString('hex') + '@workdollar.test',
+      country: 'Bangladesh',
+      phone: '',
+      password: 'Client-Test-Password-2026!',
+      confirmAdult: true,
+      acceptTerms: true
+    }
+  });
+  const clientCookie = cookieFrom(clientRegister.response);
+  const createdJob = await request('/api/jobs', {
+    method: 'POST',
+    cookie: clientCookie,
+    body: {
+      title: 'CI smoke test sample project',
+      description: 'A real user-created test listing for validating proposals and delivery approval.',
+      category: 'Web Development',
+      budget: 20,
+      deadline: '2027-01-10'
+    }
+  });
+  const chosenJob = createdJob.payload.job;
+
   const apply = await request('/api/jobs/' + chosenJob.id + '/apply', {
     method: 'POST',
     cookie: freelancerCookie,
-    body: { coverLetter: 'I can complete this sample project and provide an organized delivery.' }
+    body: { coverLetter: 'I can complete this test project and provide an organized delivery.' }
   });
   assert.equal(apply.payload.proposal.status, 'pending');
 
@@ -112,18 +137,18 @@ async function main() {
 
   await request('/api/jobs/' + chosenJob.id + '/award/' + apply.payload.proposal.id, {
     method: 'POST',
-    cookie: adminCookie
+    cookie: clientCookie
   });
   await request('/api/jobs/' + chosenJob.id + '/submit', {
     method: 'POST',
     cookie: freelancerCookie,
-    body: { delivery: 'Demo delivery complete. Preview: https://example.com/sample-preview' }
+    body: { delivery: 'Test delivery complete. Preview: https://example.com/sample-preview' }
   });
   const approval = await request('/api/jobs/' + chosenJob.id + '/approve', {
     method: 'POST',
-    cookie: adminCookie
+    cookie: clientCookie
   });
-  assert.equal(approval.payload.job.status, 'completed', 'admin should be able to approve a demo sample job');
+  assert.equal(approval.payload.job.status, 'completed', 'client should be able to approve a live user-posted test job');
 
   const updatedMe = await request('/api/me', { cookie: freelancerCookie });
   assert.ok(updatedMe.payload.user.demoBalance > 25, 'approved work should release simulated demo credits');
