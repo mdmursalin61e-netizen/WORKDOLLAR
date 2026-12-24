@@ -46,6 +46,8 @@ function toast(message, type = 'success') {
 function setPage(page) {
   state.page = page;
   state.jobDetail = null;
+  if (page === 'admin' && state.user?.role === 'admin' && location.pathname !== '/admin') history.pushState({ workdollarPage: 'admin' }, '', '/admin');
+  else if (page !== 'admin' && location.pathname === '/admin') history.pushState({ workdollarPage: page }, '', '/');
   render();
   if (page === 'home' || page === 'jobs') loadJobs();
   if (page === 'my-jobs' || page === 'finished') loadMyJobs();
@@ -408,12 +410,32 @@ document.addEventListener('change', event => {
 async function boot() {
   try {
     await loadCategories();
-    try { await refreshMe(); state.page='home'; }
-    catch (_) { state.user=null;state.page='register'; }
+    const requestedPage = location.pathname.replace(/^\\/+|\\/+$/g, '').toLowerCase();
+    try {
+      await refreshMe();
+      state.page = requestedPage === 'admin' && state.user.role === 'admin' ? 'admin' : 'home';
+    } catch (_) {
+      state.user = null;
+      state.page = requestedPage === 'admin' ? 'login' : 'register';
+      if (requestedPage === 'admin') history.replaceState({}, '', '/login');
+    }
     render();
-    if (state.user) loadJobs();
+    if (state.user && state.page === 'home') loadJobs();
+    if (state.user && state.page === 'admin') loadAdmin();
   } catch(err) {
     $('#app').innerHTML=`<div class="card card-pad"><h2>WorkDollar could not start</h2><p class="muted">${escapeHtml(err.message)}</p><button class="btn btn-primary" data-action="reload">Reload page</button></div>`;
   }
 }
+window.addEventListener('popstate', () => {
+  const requestedPage = location.pathname.replace(/^\\/+|\\/+$/g, '').toLowerCase();
+  if (!state.user) {
+    state.page = ['login','register'].includes(requestedPage) ? requestedPage : 'login';
+    render();
+    return;
+  }
+  state.page = requestedPage === 'admin' && state.user.role === 'admin' ? 'admin' : 'home';
+  render();
+  if (state.page === 'admin') loadAdmin();
+  else loadJobs();
+});
 boot();
