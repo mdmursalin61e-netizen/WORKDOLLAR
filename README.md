@@ -6,7 +6,7 @@
 
 This Render deployment is a **temporary public demo preview**, not a production hiring or payment platform. Visitors must be 18 or older to create an account. Use test-only names and email addresses; do not submit real phone numbers, identity documents, financial details, passwords used elsewhere, or confidential client information. The free web service uses an ephemeral filesystem, so accounts, messages, proposals, and other activity can reset when the service sleeps, restarts, or redeploys. It has no durable database or backups. Do not rely on it for real projects, contracts, employment, or payments.
 
-A durable public launch requires a separately approved paid database/hosting budget, migration and tested backups, email verification, security/privacy/legal review, support and dispute processes, and proper adult-operated compliance. No real-money payments or withdrawals are enabled.
+A durable public launch requires a separately approved paid database/hosting budget, migration and tested backups, email verification, security/privacy/legal review, support and dispute processes, and proper adult-operated compliance. The Render demo preview intentionally runs without an Admin account until the owner configures their own ADMIN_EMAIL and strong ADMIN_PASSWORD in the Render service environment; do not commit those values to GitHub. No real-money payments or withdrawals are enabled.
 
 ## কী কী কাজ করে
 
