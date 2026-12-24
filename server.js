@@ -83,7 +83,7 @@ function publicJob(job, viewerId) {
     assignedFreelancer: assigned ? { id: assigned.id, name: assigned.name } : null,
     proposalCount: db.proposals.filter(p => p.jobId === job.id).length,
     myProposalStatus: proposal ? proposal.status : null,
-    canApply: Boolean(viewerId && job.posterId !== viewerId && job.status === 'open' && !proposal) };
+    canApply: Boolean(viewerId && db.users.find(u => u.id === viewerId)?.role === 'user' && job.posterId !== viewerId && job.status === 'open' && !proposal) };
 }
 function canAccessJob(user, job) {
   return job && (job.posterId === user.id || job.assignedTo === user.id || (job.isDemo && user.role === 'admin') || db.proposals.some(p => p.jobId === job.id && p.freelancerId === user.id));
