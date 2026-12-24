@@ -125,6 +125,10 @@ a { color: inherit; text-decoration: none; }
 .side-link .side-icon { width:20px; text-align:center; }
 .main-panel { min-width:0; }
 .warning-banner { padding:13px 16px; border:1px solid #f2e4b5; background:#fff8e5; color:#7d641b; border-radius:12px; line-height:1.55; font-size:12px; margin-bottom:18px; }
+.demo-job-note { display:flex; align-items:center; gap:11px; padding:13px 15px; margin:-4px 0 17px; border:1px solid #dcefe7; border-radius:12px; background:linear-gradient(100deg,#f0faf5,#fbfdfc); color:#5c7169; font-size:12px; line-height:1.55; }
+.demo-job-note strong { color:#24584b; }
+.demo-pill { display:inline-flex; align-items:center; vertical-align:middle; padding:4px 7px; margin-left:5px; border-radius:6px; background:#e9f3ff; border:1px solid #d6e7fa; color:#36668d; font-size:9px; line-height:1.2; font-weight:900; letter-spacing:.65px; white-space:nowrap; }
+
 .toolbar { display:flex; gap:10px; margin:15px 0 18px; }
 .search-box { display:flex; flex:1; position:relative; }
 .search-box input { width:100%; padding:13px 43px 13px 15px; border:1px solid var(--line); border-radius:10px; outline:none; background:white; }
