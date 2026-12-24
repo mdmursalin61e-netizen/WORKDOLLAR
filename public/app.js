@@ -107,7 +107,7 @@ function render() {
     </div>${pageHtml()}`;
 }
 function landingPage() {
-  return `<section class="hero">
+  return `<div class="warning-banner">PUBLIC DEMO PREVIEW: Use test-only details, not real personal information. Demo accounts and activity may reset. No real jobs, payments, deposits, or withdrawals are provided.</div><section class="hero">
     <div><div class="eyebrow">A better way to work together</div><h1>Find great work.<br><span>Build great things.</span></h1>
       <p class="hero-copy">A global marketplace where clients and independent professionals meet, collaborate, and complete projects — all in one place.</p>
       <div class="hero-buttons"><button class="btn btn-primary" data-page="register">Create your account <span>→</span></button><button class="btn btn-outline" data-page="login">Log in</button></div>
@@ -127,13 +127,14 @@ function registerPage() {
       <div class="form-field full"><label>Full Name <span class="required">*</span></label><div class="input-wrap"><span class="field-icon">♙</span><input name="name" required minlength="2" maxlength="80" placeholder="e.g. Rahim Ahmed" autocomplete="name"></div></div>
       <div class="form-field full"><label>Email Address <span class="required">*</span></label><div class="input-wrap"><span class="field-icon">✉</span><input name="email" type="email" required placeholder="name@example.com" autocomplete="email"></div></div>
       <div class="form-field full"><label>Country <span class="required">*</span></label><select name="country" required><option value="">Select your country</option>${countries().map(c=>`<option ${c==='Bangladesh'?'selected':''}>${c}</option>`).join('')}</select></div>
-      <div class="form-field full"><label>Phone Number <span class="required">*</span></label><div class="phone-row"><select name="dialCode" aria-label="Country code"><option value="+880" selected>+880</option><option value="+1">+1</option><option value="+44">+44</option><option value="+91">+91</option><option value="+92">+92</option><option value="+971">+971</option><option value="+61">+61</option></select><input name="phone" type="tel" required minlength="5" maxlength="25" placeholder="1712345678" autocomplete="tel-national"></div><span class="form-note">Include your country code when sharing your contact details.</span></div>
+      <div class="form-field full"><label>Phone Number <span class="muted">(Optional)</span></label><div class="phone-row"><select name="dialCode" aria-label="Country code"><option value="+880" selected>+880</option><option value="+1">+1</option><option value="+44">+44</option><option value="+91">+91</option><option value="+92">+92</option><option value="+971">+971</option><option value="+61">+61</option></select><input name="phone" type="tel" maxlength="25" placeholder="Leave blank for this demo" autocomplete="off"></div><span class="form-note">Optional. Leave blank and do not enter a real phone number in this public preview.</span></div>
       <div class="form-field full"><label>Referral Code <span class="muted">(Optional)</span></label><div class="input-wrap"><span class="field-icon">♧</span><input name="referralCode" maxlength="24" placeholder="Referral code"></div></div>
       <div class="form-field"><label>Password <span class="required">*</span></label><div class="input-wrap"><span class="field-icon">▣</span><input id="reg-password" name="password" type="password" required minlength="8" placeholder="Min. 8 characters" autocomplete="new-password"><button type="button" class="password-toggle" data-action="toggle-password" data-target="reg-password">Show</button></div></div>
       <div class="form-field"><label>Confirm Password <span class="required">*</span></label><div class="input-wrap"><span class="field-icon">▣</span><input id="reg-confirm" name="confirmPassword" type="password" required minlength="8" placeholder="Re-enter password" autocomplete="new-password"><button type="button" class="password-toggle" data-action="toggle-password" data-target="reg-confirm">Show</button></div></div>
     </div>
+    <label class="checkbox-row"><input name="confirmAdult" type="checkbox" required><span>I confirm that I am 18 years of age or older and understand this is a test-only demo, not a real employment or payment service.</span></label>
     <label class="checkbox-row"><input name="acceptTerms" type="checkbox" required><span>I agree to the <a href="#" data-action="terms">Terms & Conditions</a> and <a href="#" data-action="privacy">Privacy Policy</a>. I will not post fraudulent, illegal, or platform-manipulating tasks.</span></label>
-    <div class="demo-notice">Demo wallet notice: new accounts receive simulated credits for testing. These credits have no cash value and cannot be withdrawn.</div>
+    <div class="demo-notice">Public preview notice: Use a test name and test email only. Do not enter personal, financial, or contact information. Demo accounts and activity may reset without notice. Demo USD credits have no cash value and cannot be withdrawn.</div>
     <button class="btn btn-primary btn-block" type="submit">Create Account →</button></form>
     <div class="auth-bottom">Already have an account? <a class="text-link" href="#" data-page="login">Log in</a></div>
   </section></div>`;
@@ -370,7 +371,7 @@ function adjustCreditModal(id,name) {
   try {
     if (form.id === 'register-form') {
       if (data.password !== data.confirmPassword) throw new Error('Passwords do not match.');
-      const payload = { name:data.name,email:data.email,country:data.country,phone:`${data.dialCode||''} ${data.phone}`,referralCode:data.referralCode,password:data.password,acceptTerms:data.acceptTerms==='on' };
+      const payload = { name:data.name,email:data.email,country:data.country,phone:data.phone ? `${data.dialCode||''} ${data.phone}` : '',referralCode:data.referralCode,password:data.password,confirmAdult:data.confirmAdult==='on',acceptTerms:data.acceptTerms==='on' };
       const result = await api('/api/auth/register',{method:'POST',body:payload});
       state.user=result.user;await loadCategories();await refreshMe();setPage('home');toast('Account created successfully. Welcome to WorkDollar!');
     } else if (form.id === 'login-form') {
