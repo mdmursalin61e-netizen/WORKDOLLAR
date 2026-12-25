@@ -266,6 +266,8 @@ async function loadNotifications() {
   try {
     const data = await api('/api/notifications');
     state.notifications = data.notifications || [];
+    state.stats.notifications = state.notifications.filter(n => !n.read).length;
+    if (state.page === 'notifications') { render(); return; }
     const root = $('#notifications-list');
     if (root) root.innerHTML = state.notifications.length ? state.notifications.map(n=>`<div class="list-row notification-row ${n.read?'':'unread'}"><span class="tx-icon">♧</span><div class="list-row-main"><strong>${escapeHtml(n.title)}</strong><p>${escapeHtml(n.body)}</p><small class="muted">${dateLabel(n.createdAt)}</small></div>${n.read?'':'<span class="progress-chip info">NEW</span>'}</div>`).join('') : '<div class="empty-state">You have no notifications yet.</div>';
   } catch (err) { toast(err.message, 'error'); }
@@ -505,7 +507,7 @@ function adjustCreditModal(id,name) {
 });
 
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape') closeModal();
+  if (event.key === 'Escape') { closeModal(); setMobileMenu(false); }
   if (event.key === 'Enter' && event.target.id === 'job-search') { state.search=event.target.value.trim();state.category=$('#job-category')?.value||'';loadJobs(); }
   if (event.key === 'Enter' && event.target.id === 'freelancer-search') { const q=event.target.value;api(`/api/freelancers?search=${encodeURIComponent(q)}`).then(d=>renderFreelancerCards(d.freelancers)).catch(e=>toast(e.message,'error')); }
 });
