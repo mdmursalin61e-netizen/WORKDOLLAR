@@ -158,32 +158,83 @@ function render() {
     </div>${pageHtml()}`;
 }
 function dashboardPage() {
-  const content = `<div class="page-head"><div><div class="eyebrow">Your workspace</div><h1 class="section-title">Welcome, ${escapeHtml(state.user.name.split(' ')[0] || 'Member')}</h1><p class="section-subtitle">Manage projects, discover new work, and keep everything in one place.</p></div><button class="btn btn-primary" data-action="post-job">＋ Post a Job</button></div>
+  const content = `<section class="dashboard-welcome">
+      <div><div class="hero-kicker"><span></span> YOUR WORKSPACE</div><h1>Welcome back, ${escapeHtml(state.user.name.split(' ')[0] || 'Member')}.</h1><p>Your projects, connections and updates — all in one place.</p><div class="welcome-actions"><button class="btn btn-light" data-page="jobs">Explore sample jobs <span>→</span></button><button class="welcome-link" data-action="post-job">＋ Post a project</button></div></div>
+      <div class="welcome-art"><div class="welcome-art-circle"></div><div class="welcome-art-card"><span>WORKDOLLAR</span><strong>Make progress<br>one project at a time.</strong><small>PUBLIC DEMO WORKSPACE</small></div></div>
+    </section>
+    <div class="dashboard-section-heading"><div><div class="eyebrow">Quick access</div><h2 class="section-title">Your workspace tools</h2></div><span class="demo-pill">DEMO MODE</span></div>
     <div class="grid grid-3 workspace-shortcuts">
-      <button class="card feature-card shortcut-card" data-page="jobs"><span class="feature-icon">⌕</span><strong>Find Jobs</strong><small>Browse projects and opportunities</small></button>
-      <button class="card feature-card shortcut-card" data-page="my-jobs"><span class="feature-icon">▤</span><strong>My Jobs</strong><small>Manage your jobs and proposals</small></button>
-      <button class="card feature-card shortcut-card" data-page="freelancers"><span class="feature-icon">♙</span><strong>Freelancers</strong><small>Explore the member directory</small></button>
-      <button class="card feature-card shortcut-card" data-page="wallet-report"><span class="feature-icon">＄</span><strong>Wallet Report</strong><small>View simulated credit activity</small></button>
-      <button class="card feature-card shortcut-card" data-page="notifications"><span class="feature-icon">♧</span><strong>Notifications</strong><small>${Number(state.stats.notifications || 0)} unread updates</small></button>
-      <button class="card feature-card shortcut-card" data-page="settings"><span class="feature-icon">⚙</span><strong>Settings</strong><small>Update your profile and skills</small></button>
+      <button class="card feature-card shortcut-card" data-page="jobs"><span class="feature-icon">⌕</span><strong>Find Jobs</strong><small>Browse sample projects and opportunities</small><span class="shortcut-arrow">↗</span></button>
+      <button class="card feature-card shortcut-card" data-page="my-jobs"><span class="feature-icon">▤</span><strong>My Jobs</strong><small>Manage jobs and proposals</small><span class="shortcut-arrow">↗</span></button>
+      <button class="card feature-card shortcut-card" data-page="freelancers"><span class="feature-icon">♙</span><strong>Freelancers</strong><small>Explore member profiles</small><span class="shortcut-arrow">↗</span></button>
+      <button class="card feature-card shortcut-card" data-page="wallet-report"><span class="feature-icon">＄</span><strong>Wallet Report</strong><small>View simulated credit activity</small><span class="shortcut-arrow">↗</span></button>
+      <button class="card feature-card shortcut-card" data-page="notifications"><span class="feature-icon">♧</span><strong>Notifications</strong><small>${Number(state.stats.notifications || 0)} unread updates</small><span class="shortcut-arrow">↗</span></button>
+      <button class="card feature-card shortcut-card" data-page="settings"><span class="feature-icon">⚙</span><strong>Settings</strong><small>Update profile and skills</small><span class="shortcut-arrow">↗</span></button>
     </div>
-    <div class="warning-banner" style="margin-top:18px">Public demo preview: use test-only information. Demo credits are not money; Deposit and Withdraw are not available.</div>`;
+    <div class="dashboard-demo-reminder"><span>ⓘ</span><div><strong>You’re using the WorkDollar demo.</strong><p>Test credits have no cash value. Sample listings are view-only; create your own test listing to explore the project workflow.</p></div></div>`;
   return dashboardShell('', content);
 }
 function landingPage() {
-  return `<div class="warning-banner">PUBLIC DEMO PREVIEW: Use test-only details, not real personal information. Demo accounts and activity may reset. No real jobs, payments, deposits, or withdrawals are provided.</div><section class="hero">
-    <div><div class="eyebrow">A better way to work together</div><h1>Find great work.<br><span>Build great things.</span></h1>
-      <p class="hero-copy">A global marketplace where clients and independent professionals meet, collaborate, and complete projects — all in one place.</p>
-      <div class="hero-buttons"><button class="btn btn-primary" data-page="register">Create your account <span>→</span></button><button class="btn btn-outline" data-page="login">Log in</button></div>
-      <p class="form-note" style="margin-top:15px">Start with a demo USD wallet. No real deposits or withdrawals are enabled.</p>
-    </div>
-    <div class="hero-visual"><div class="hero-board"><div class="board-top"><span>WORKSPACE OVERVIEW</span><span class="progress-chip success">● Demo</span></div><div class="muted" style="font-size:11px">Available demo balance</div><div class="board-total">$250.00</div><div class="board-line"><span class="board-icon">✦</span><div><strong>Brand identity design</strong><small>Design project · In progress</small></div><em>$120</em></div><div class="board-line"><span class="board-icon">⌘</span><div><strong>Website development</strong><small>Web project · Open</small></div><em>$350</em></div><div class="board-line"><span class="board-icon">▶</span><div><strong>Video editing</strong><small>Creative project · Review</small></div><em>$80</em></div></div></div>
-  </section>
-  <div class="stats-strip"><div class="stat-mini"><span class="stat-icon">◈</span><div><strong>One account</strong><small>Hire and work as a freelancer</small></div></div><div class="stat-mini"><span class="stat-icon">⌘</span><div><strong>Clear workflow</strong><small>Apply, chat, deliver, approve</small></div></div><div class="stat-mini"><span class="stat-icon">＄</span><div><strong>Demo wallet</strong><small>Practice with simulated USD</small></div></div></div>
-  <section id="categories" style="margin-bottom:38px"><div class="page-head"><div><div class="eyebrow">Explore opportunities</div><h2 class="section-title">Work across many categories</h2><p class="section-subtitle">From creative projects to technical work and business support.</p></div><button class="btn btn-outline" data-page="register">Join marketplace →</button></div>
-    <div class="grid grid-4">${['Web Development','Graphic Design','Video Editing','Writing & Translation','Digital Marketing','Virtual Assistance','Mobile Applications','Data & Research'].map((name,i)=>`<div class="card feature-card"><div class="feature-icon">${['⌘','✦','▶','✎','◎','▣','▤','⌕'][i]}</div><h3>${name}</h3><p>Find skilled people or offer your services.</p></div>`).join('')}</div>
-  </section>
-  <section id="how-it-works"><div class="page-head"><div><div class="eyebrow">Simple process</div><h2 class="section-title">How WorkDollar works</h2></div></div><div class="grid grid-3"><div class="card feature-card"><div class="feature-icon">01</div><h3>Create an account</h3><p>One account lets you publish projects and apply to other people's work.</p></div><div class="card feature-card"><div class="feature-icon">02</div><h3>Work together</h3><p>Discuss the project, select a freelancer, and send the finished work.</p></div><div class="card feature-card"><div class="feature-icon">03</div><h3>Approve the delivery</h3><p>Review the submission and release simulated demo credits in the wallet.</p></div></div></section>`;
+  const categories = [
+    ['⌘','Web Development','Websites, apps & automation'],
+    ['✦','Graphic Design','Branding & visual content'],
+    ['▶','Video Editing','Short-form & long-form video'],
+    ['✎','Writing & Translation','Clear words, every language'],
+    ['◎','Digital Marketing','Strategy, SEO & campaigns'],
+    ['▣','Virtual Assistance','Research & admin support'],
+    ['▤','Mobile Applications','Mobile product experiences'],
+    ['⌕','Data & Research','Insights, cleanup & reports']
+  ];
+  return `<div class="public-home">
+    <section class="hero hero-premium">
+      <div class="hero-copy-block">
+        <div class="hero-kicker"><span></span> One profile. Two ways to grow.</div>
+        <h1>Good work starts<br><span>with a connection.</span></h1>
+        <p class="hero-copy">Discover meaningful projects, share your skills, and keep every project conversation in one organized workspace.</p>
+        <div class="hero-buttons">
+          <button class="btn btn-primary btn-large" data-page="register">Explore WorkDollar <span>→</span></button>
+          <button class="btn btn-quiet btn-large" data-page="login">Sign in</button>
+        </div>
+        <div class="hero-proof">
+          <div><strong>25</strong><small>sample projects</small></div>
+          <i></i>
+          <div><strong>10</strong><small>work categories</small></div>
+          <i></i>
+          <div><strong>2 roles</strong><small>one account</small></div>
+        </div>
+      </div>
+      <div class="hero-visual hero-preview">
+        <div class="preview-orbit orbit-one"></div><div class="preview-orbit orbit-two"></div>
+        <div class="preview-card">
+          <div class="preview-card-head"><span class="preview-brand"><span class="brand-mark">W</span><span>WorkDollar<small>WORKSPACE PREVIEW</small></span></span><span class="preview-status">DEMO</span></div>
+          <div class="preview-welcome"><small>YOUR NEXT STEP</small><strong>Find work that<br>fits your skills.</strong><span>Explore sample projects and learn the workflow.</span></div>
+          <div class="preview-mini-grid">
+            <div><span class="preview-mini-icon">⌕</span><strong>Find a project</strong><small>Browse opportunities</small></div>
+            <div><span class="preview-mini-icon coral-icon">＋</span><strong>Post a job</strong><small>Describe your project</small></div>
+          </div>
+          <div class="preview-footer"><span><b></b> Sample environment</span><small>No real payments</small></div>
+        </div>
+        <div class="floating-note floating-note-top"><span>✦</span><div><strong>One simple workspace</strong><small>Projects · Messages · Delivery</small></div></div>
+        <div class="floating-note floating-note-bottom"><span>✓</span><div><strong>Clear project flow</strong><small>Post → Apply → Deliver</small></div></div>
+      </div>
+    </section>
+
+    <section class="category-section">
+      <div class="section-heading-row"><div><div class="eyebrow">Explore possibilities</div><h2 class="section-title">A place for every kind of skill.</h2><p class="section-subtitle">Start with a category and discover the kind of work people can do together.</p></div><button class="text-arrow" data-page="register">Join the preview <span>→</span></button></div>
+      <div class="category-grid">${categories.map(([icon,name,desc],i)=>`<button class="category-tile category-tone-${i%4}" data-page="register"><span class="category-icon">${icon}</span><span class="category-name">${name}</span><small>${desc}</small><span class="category-arrow">↗</span></button>`).join('')}</div>
+    </section>
+
+    <section class="workflow-section">
+      <div class="workflow-intro"><div class="eyebrow">How it works</div><h2 class="section-title">From first idea<br>to finished work.</h2><p class="section-subtitle">A straightforward project flow helps clients and freelancers stay on the same page.</p></div>
+      <div class="workflow-steps">
+        <article class="workflow-step"><span class="step-number">01</span><div class="step-symbol">＋</div><h3>Create a project</h3><p>Describe the task, category, budget and expected delivery.</p></article>
+        <article class="workflow-step"><span class="step-number">02</span><div class="step-symbol">↗</div><h3>Connect & collaborate</h3><p>Review proposals, choose a suitable match and discuss the work.</p></article>
+        <article class="workflow-step"><span class="step-number">03</span><div class="step-symbol">✓</div><h3>Submit & review</h3><p>Share the finished work and review the delivery together.</p></article>
+      </div>
+    </section>
+    <section class="public-cta"><div><div class="eyebrow">Ready to explore?</div><h2>Bring your next idea to life.</h2><p>Create a test account and explore the WorkDollar demo workspace.</p></div><button class="btn btn-light btn-large" data-page="register">Create an account <span>→</span></button></section>
+    <div class="public-demo-note"><span>ⓘ</span><p><strong>Demo preview:</strong> The 25 listings are sample projects. Wallet credits are simulated only; this preview does not accept real deposits, withdrawals, or payments. Use test-only account details.</p></div>
+  </div>`;
 }
 function registerPage() {
   return `<div class="auth-wrap"><section class="auth-card"><div class="auth-heading"><div class="brand-mark" style="margin:0 auto 13px">W</div><h1>Create Account</h1><p>Join the WorkDollar global freelance marketplace.</p></div>
