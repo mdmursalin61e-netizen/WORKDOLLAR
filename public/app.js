@@ -43,16 +43,25 @@ function toast(message, type = 'success') {
   root.append(item);
   setTimeout(() => item.remove(), 3600);
 }
+function setMobileMenu(open) {
+  document.body.classList.toggle('mobile-menu-open', Boolean(open));
+  const button = $('.mobile-menu');
+  if (button) button.setAttribute('aria-expanded', open ? 'true' : 'false');
+  const layer = $('.mobile-nav-layer');
+  if (layer) layer.setAttribute('aria-hidden', open ? 'false' : 'true');
+}
 function setPage(page) {
+  setMobileMenu(false);
   state.page = page;
   state.jobDetail = null;
   if (page === 'admin' && state.user?.role === 'admin' && location.pathname !== '/admin') history.pushState({ workdollarPage: 'admin' }, '', '/admin');
   else if (page !== 'admin' && location.pathname === '/admin') history.pushState({ workdollarPage: page }, '', '/');
   render();
-  if (page === 'home' || page === 'jobs') loadJobs();
+  if (page === 'jobs') loadJobs();
   if (page === 'my-jobs' || page === 'finished') loadMyJobs();
-  if (page === 'wallet') loadWallet();
+  if (page === 'wallet' || page === 'wallet-report') loadWallet();
   if (page === 'freelancers') loadFreelancers();
+  if (page === 'notifications') loadNotifications();
   if (page === 'admin') loadAdmin();
 }
 async function refreshMe() {
@@ -75,15 +84,54 @@ function header() {
     return;
   }
   const links = [
-    ['home','⌂','Find Jobs'], ['my-jobs','▤','My Jobs'], ['finished','✓','Finished Jobs'], ['freelancers','♙','Freelancers'], ['wallet','＄','Wallet']
+    ['home','⌂','Home'], ['jobs','⌕','Find Jobs'], ['my-jobs','▤','My Jobs'],
+    ['finished','✓','Finished Jobs'], ['freelancers','♙','Freelancers'], ['wallet-report','＄','Wallet Report']
   ];
+  const drawerItem = (page, icon, label, extra = '') =>
+    `<button class="mobile-nav-item ${state.page === page || (page === 'wallet-report' && state.page === 'wallet') ? 'active' : ''}" data-page="${page}"><span class="mobile-nav-icon">${icon}</span><span>${label}</span>${extra}</button>`;
   root.innerHTML = `<div class="nav-wrap">
     <a class="brand" href="#" data-page="home"><span class="brand-mark">W</span><span>WorkDollar<small>GLOBAL MARKETPLACE</small></span></a>
     <nav class="nav-links">${links.map(([page, icon, label]) => `<button class="nav-link ${state.page === page ? 'active' : ''}" data-page="${page}">${icon} ${label}</button>`).join('')}${state.user.role === 'admin' ? `<button class="nav-link ${state.page === 'admin' ? 'active' : ''}" data-page="admin">⚙ Admin</button>` : ''}</nav>
-    <div class="nav-actions"><button class="btn btn-primary" data-action="post-job">＋ Post a Job</button><button class="icon-btn" aria-label="Notifications" data-action="notifications">♧${state.stats.notifications ? '<i class="dot"></i>' : ''}</button>
+    <div class="nav-actions">
+      <button class="btn btn-primary desktop-post-job" data-action="post-job">＋ Post a Job</button>
+      <button class="icon-btn desktop-notifications" aria-label="Notifications" data-action="notifications">♧${state.stats.notifications ? '<i class="dot"></i>' : ''}</button>
       <div class="user-chip"><span class="avatar">${escapeHtml(initials(state.user.name))}</span><span>${escapeHtml(state.user.name)}</span></div>
-      <button class="icon-btn" title="Log out" data-action="logout">↪</button>
+      <button class="icon-btn desktop-logout" title="Log out" data-action="logout">↪</button>
+      <button class="mobile-menu" type="button" data-action="toggle-mobile-menu" aria-label="Open navigation menu" aria-expanded="false"><span></span><span></span><span></span></button>
     </div>
+  </div>
+  <div class="mobile-nav-layer" aria-hidden="true">
+    <div class="mobile-nav-backdrop" data-action="close-mobile-menu"></div>
+    <aside class="mobile-nav-drawer" id="mobile-nav-drawer" aria-label="Main navigation">
+      <div class="mobile-nav-head">
+        <div class="mobile-nav-profile"><span class="mobile-profile-avatar">${escapeHtml(initials(state.user.name))}</span><div><strong>${escapeHtml(state.user.name)}</strong><small>WorkDollar Member</small></div></div>
+        <button class="mobile-nav-close" type="button" data-action="close-mobile-menu" aria-label="Close menu">×</button>
+      </div>
+      <div class="mobile-nav-content">
+        <div class="mobile-nav-section">
+          ${drawerItem('home','⌂','Home')}
+          ${drawerItem('jobs','⌕','Find Jobs')}
+          ${drawerItem('my-jobs','▤','My Jobs')}
+          ${drawerItem('finished','✓','Finished Jobs')}
+          ${drawerItem('freelancers','♙','Freelancers')}
+          ${drawerItem('refer','🎁','Refer & Earn')}
+        </div>
+        <div class="mobile-nav-divider"></div>
+        <div class="mobile-nav-section">
+          ${drawerItem('notifications','♧','Notifications', state.stats.notifications ? `<b class="mobile-nav-badge">${Number(state.stats.notifications)}</b>` : '')}
+          ${drawerItem('wallet-report','＄','Wallet Report')}
+          ${drawerItem('deposit','＋','Deposit', '<small class="mobile-nav-note">Demo only</small>')}
+          ${drawerItem('withdraw','↗','Withdraw', '<small class="mobile-nav-note">Unavailable</small>')}
+        </div>
+        <div class="mobile-nav-divider"></div>
+        <div class="mobile-nav-section">
+          ${drawerItem('settings','⚙','Settings')}
+          ${state.user.role === 'admin' ? drawerItem('admin','▦','Admin Panel') : ''}
+          <button class="mobile-nav-item logout-item" data-action="logout"><span class="mobile-nav-icon">⇥</span><span>Logout</span></button>
+        </div>
+        <div class="mobile-nav-footer">WorkDollar · Public demo preview<br><small>Demo credits have no cash value.</small></div>
+      </div>
+    </aside>
   </div>`;
 }
 function footer() {
@@ -98,13 +146,28 @@ function render() {
     else app.innerHTML = landingPage();
     return;
   }
-  const pageHtml = ({ home: jobsPage, jobs: jobsPage, 'my-jobs': myJobsPage, finished: finishedPage,
-    freelancers: freelancersPage, wallet: walletPage, admin: adminPage, profile: profilePage })[state.page] || jobsPage;
+  const pageHtml = ({ home: dashboardPage, jobs: jobsPage, 'my-jobs': myJobsPage, finished: finishedPage,
+    freelancers: freelancersPage, wallet: walletPage, 'wallet-report': walletPage, notifications: notificationsPage,
+    refer: referPage, deposit: () => paymentUnavailablePage('Deposit'), withdraw: () => paymentUnavailablePage('Withdraw'),
+    settings: profilePage, profile: profilePage, admin: adminPage })[state.page] || dashboardPage;
   app.innerHTML = `<div class="dashboard-top">
       <div class="balance-pill">◷ Pending: ${money(state.stats.pending || 0)}</div>
       <div class="balance-pill earned">＄ Earned: ${money(state.user.totalEarned || 0)}</div>
       <div class="balance-pill deposit">▣ Demo balance: ${money(state.user.demoBalance)}</div>
     </div>${pageHtml()}`;
+}
+function dashboardPage() {
+  const content = `<div class="page-head"><div><div class="eyebrow">Your workspace</div><h1 class="section-title">Welcome, ${escapeHtml(state.user.name.split(' ')[0] || 'Member')}</h1><p class="section-subtitle">Manage projects, discover new work, and keep everything in one place.</p></div><button class="btn btn-primary" data-action="post-job">＋ Post a Job</button></div>
+    <div class="grid grid-3 workspace-shortcuts">
+      <button class="card feature-card shortcut-card" data-page="jobs"><span class="feature-icon">⌕</span><strong>Find Jobs</strong><small>Browse projects and opportunities</small></button>
+      <button class="card feature-card shortcut-card" data-page="my-jobs"><span class="feature-icon">▤</span><strong>My Jobs</strong><small>Manage your jobs and proposals</small></button>
+      <button class="card feature-card shortcut-card" data-page="freelancers"><span class="feature-icon">♙</span><strong>Freelancers</strong><small>Explore the member directory</small></button>
+      <button class="card feature-card shortcut-card" data-page="wallet-report"><span class="feature-icon">＄</span><strong>Wallet Report</strong><small>View simulated credit activity</small></button>
+      <button class="card feature-card shortcut-card" data-page="notifications"><span class="feature-icon">♧</span><strong>Notifications</strong><small>${Number(state.stats.notifications || 0)} unread updates</small></button>
+      <button class="card feature-card shortcut-card" data-page="settings"><span class="feature-icon">⚙</span><strong>Settings</strong><small>Update your profile and skills</small></button>
+    </div>
+    <div class="warning-banner" style="margin-top:18px">Public demo preview: use test-only information. Demo credits are not money; Deposit and Withdraw are not available.</div>`;
+  return dashboardShell('', content);
 }
 function landingPage() {
   return `<div class="warning-banner">PUBLIC DEMO PREVIEW: Use test-only details, not real personal information. Demo accounts and activity may reset. No real jobs, payments, deposits, or withdrawals are provided.</div><section class="hero">
@@ -128,7 +191,7 @@ function registerPage() {
       <div class="form-field full"><label>Email Address <span class="required">*</span></label><div class="input-wrap"><span class="field-icon">✉</span><input name="email" type="email" required placeholder="name@example.com" autocomplete="email"></div></div>
       <div class="form-field full"><label>Country <span class="required">*</span></label><select name="country" required><option value="">Select your country</option>${countries().map(c=>`<option ${c==='Bangladesh'?'selected':''}>${c}</option>`).join('')}</select></div>
       <div class="form-field full"><label>Phone Number <span class="muted">(Optional)</span></label><div class="phone-row"><select name="dialCode" aria-label="Country code"><option value="+880" selected>+880</option><option value="+1">+1</option><option value="+44">+44</option><option value="+91">+91</option><option value="+92">+92</option><option value="+971">+971</option><option value="+61">+61</option></select><input name="phone" type="tel" maxlength="25" placeholder="Leave blank for this demo" autocomplete="off"></div><span class="form-note">Optional. Leave blank and do not enter a real phone number in this public preview.</span></div>
-      <div class="form-field full"><label>Referral Code <span class="muted">(Optional)</span></label><div class="input-wrap"><span class="field-icon">♧</span><input name="referralCode" maxlength="24" placeholder="Referral code"></div></div>
+      <div class="form-field full"><label>Referral Code <span class="muted">(Optional)</span></label><div class="input-wrap"><span class="field-icon">♧</span><input name="referralCode" maxlength="24" value="${escapeHtml(new URLSearchParams(location.search).get('ref') || '')}" placeholder="Referral code"></div></div>
       <div class="form-field"><label>Password <span class="required">*</span></label><div class="input-wrap"><span class="field-icon">▣</span><input id="reg-password" name="password" type="password" required minlength="8" placeholder="Min. 8 characters" autocomplete="new-password"><button type="button" class="password-toggle" data-action="toggle-password" data-target="reg-password">Show</button></div></div>
       <div class="form-field"><label>Confirm Password <span class="required">*</span></label><div class="input-wrap"><span class="field-icon">▣</span><input id="reg-confirm" name="confirmPassword" type="password" required minlength="8" placeholder="Re-enter password" autocomplete="new-password"><button type="button" class="password-toggle" data-action="toggle-password" data-target="reg-confirm">Show</button></div></div>
     </div>
@@ -172,12 +235,39 @@ function freelancersPage() {
   return dashboardShell('', content);
 }
 function walletPage() {
-  const content = `<div class="page-head"><div><div class="eyebrow">Your account</div><h1 class="section-title">Demo Wallet</h1><p class="section-subtitle">All amounts below are simulated USD credits, not money.</p></div></div><div class="grid grid-2"><div class="wallet-hero"><small>AVAILABLE DEMO BALANCE</small><strong>${money(state.user.demoBalance)}</strong><span>ⓘ No real deposits or withdrawals are available.</span></div><div class="card card-pad"><h3 style="margin:0 0 7px">Test your wallet</h3><p class="muted" style="line-height:1.55;margin:0 0 15px">Add a small amount of simulated credits to try posting jobs and testing project completion.</p><button class="btn btn-primary" data-action="demo-topup">＋ Add demo credits</button> <button class="btn btn-outline" disabled title="Real withdrawals are not enabled">Withdraw unavailable</button></div></div><div class="card list-card" style="margin-top:18px"><div class="page-head" style="margin-bottom:5px"><div><h3 style="margin:0">Transaction history</h3><p class="section-subtitle">Your recent demo wallet activity.</p></div><span class="progress-chip warning">DEMO LEDGER</span></div><div id="transactions-list"><div class="empty-state"><span class="spinner"></span> Loading transactions…</div></div></div>`;
+  const content = `<div class="page-head"><div><div class="eyebrow">Your account</div><h1 class="section-title">Wallet Report</h1><p class="section-subtitle">All amounts below are simulated USD credits, not money.</p></div></div><div class="grid grid-2"><div class="wallet-hero"><small>AVAILABLE DEMO BALANCE</small><strong>${money(state.user.demoBalance)}</strong><span>ⓘ No real deposits or withdrawals are available.</span></div><div class="card card-pad"><h3 style="margin:0 0 7px">Test your wallet</h3><p class="muted" style="line-height:1.55;margin:0 0 15px">Add a small amount of simulated credits to try posting jobs and testing project completion.</p><button class="btn btn-primary" data-action="demo-topup">＋ Add demo credits</button> <button class="btn btn-outline" disabled title="Real withdrawals are not enabled">Withdraw unavailable</button></div></div><div class="card list-card" style="margin-top:18px"><div class="page-head" style="margin-bottom:5px"><div><h3 style="margin:0">Transaction history</h3><p class="section-subtitle">Your recent demo wallet activity.</p></div><span class="progress-chip warning">DEMO LEDGER</span></div><div id="transactions-list"><div class="empty-state"><span class="spinner"></span> Loading transactions…</div></div></div>`;
   return dashboardShell('', content);
 }
 function profilePage() {
-  const content = `<div class="page-head"><div><div class="eyebrow">Account settings</div><h1 class="section-title">My Profile</h1><p class="section-subtitle">Share a little about your professional skills.</p></div></div><div class="card card-pad"><form id="profile-form"><div class="form-grid"><div class="form-field full"><label>Full name</label><input value="${escapeHtml(state.user.name)}" disabled></div><div class="form-field"><label>Email address</label><input value="${escapeHtml(state.user.email)}" disabled></div><div class="form-field"><label>Country</label><select name="country">${countries().map(c=>`<option ${c===state.user.country?'selected':''}>${c}</option>`).join('')}</select></div><div class="form-field full"><label>About me</label><textarea name="bio" maxlength="500" placeholder="Describe your experience and the work you enjoy…">${escapeHtml(state.user.bio||'')}</textarea></div><div class="form-field full"><label>Skills (comma separated, up to 12)</label><input name="skills" value="${escapeHtml((state.user.skills||[]).join(', '))}" placeholder="e.g. React, Logo Design, Video Editing"></div></div><div class="modal-actions"><button class="btn btn-primary" type="submit">Save profile</button></div></form><div class="warning-banner" style="margin-top:18px;margin-bottom:0">Referral code: <strong>${escapeHtml(state.user.referralCode||'—')}</strong> · Share it with people you know. Referral rewards are not configured in this starter.</div></div>`;
+  const content = `<div class="page-head"><div><div class="eyebrow">Account settings</div><h1 class="section-title">${state.page === 'settings' ? 'Settings' : 'My Profile'}</h1><p class="section-subtitle">Manage your country, profile description, and professional skills.</p></div></div><div class="card card-pad"><form id="profile-form"><div class="form-grid"><div class="form-field full"><label>Full name</label><input value="${escapeHtml(state.user.name)}" disabled></div><div class="form-field"><label>Email address</label><input value="${escapeHtml(state.user.email)}" disabled></div><div class="form-field"><label>Country</label><select name="country">${countries().map(c=>`<option ${c===state.user.country?'selected':''}>${c}</option>`).join('')}</select></div><div class="form-field full"><label>About me</label><textarea name="bio" maxlength="500" placeholder="Describe your experience and the work you enjoy…">${escapeHtml(state.user.bio||'')}</textarea></div><div class="form-field full"><label>Skills (comma separated, up to 12)</label><input name="skills" value="${escapeHtml((state.user.skills||[]).join(', '))}" placeholder="e.g. React, Logo Design, Video Editing"></div></div><div class="modal-actions"><button class="btn btn-primary" type="submit">Save profile</button></div></form><div class="warning-banner" style="margin-top:18px;margin-bottom:0">Referral code: <strong>${escapeHtml(state.user.referralCode||'—')}</strong> · Share it with people you know. Referral rewards are not configured in this starter.</div></div>`;
   return dashboardShell('', content);
+}
+function referPage() {
+  const code = state.user.referralCode || '—';
+  const url = `${location.origin}/?ref=${encodeURIComponent(code)}`;
+  const content = `<div class="page-head"><div><div class="eyebrow">Invite people</div><h1 class="section-title">Refer & Earn</h1><p class="section-subtitle">Share your invitation code with people you know.</p></div></div>
+    <div class="card card-pad referral-card"><div class="referral-icon">🎁</div><h2>Your referral code</h2><div class="referral-code">${escapeHtml(code)}</div><button class="btn btn-primary" data-action="copy-referral" data-value="${escapeHtml(url)}">Copy invitation link</button><p class="muted" style="line-height:1.6;margin-top:16px">When someone creates a test account using your code, the referral is recorded. No cash reward, commission payout, or withdrawable bonus is enabled in this demo.</p></div>`;
+  return dashboardShell('', content);
+}
+function notificationsPage() {
+  const rows = state.notifications || [];
+  const content = `<div class="page-head"><div><div class="eyebrow">Account updates</div><h1 class="section-title">Notifications</h1><p class="section-subtitle">Project and account activity updates.</p></div>${rows.some(n=>!n.read)?'<button class="btn btn-outline" data-action="read-notifications">Mark all read</button>':''}</div>
+    <div class="card list-card" id="notifications-list">${rows.length ? rows.map(n=>`<div class="list-row notification-row ${n.read?'':'unread'}"><span class="tx-icon">♧</span><div class="list-row-main"><strong>${escapeHtml(n.title)}</strong><p>${escapeHtml(n.body)}</p><small class="muted">${dateLabel(n.createdAt)}</small></div>${n.read?'':'<span class="progress-chip info">NEW</span>'}</div>`).join('') : '<div class="empty-state">You have no notifications yet.</div>'}</div>`;
+  return dashboardShell('', content);
+}
+function paymentUnavailablePage(kind) {
+  const isDeposit = kind === 'Deposit';
+  const content = `<div class="page-head"><div><div class="eyebrow">Demo wallet</div><h1 class="section-title">${kind}</h1><p class="section-subtitle">Payment features are not connected in this preview.</p></div></div>
+    <div class="card card-pad payment-unavailable"><div class="feature-icon">${isDeposit?'＋':'↗'}</div><h2>${kind} is unavailable</h2><p class="muted">WorkDollar does not accept real deposits, bank transfers, card payments, or cash withdrawals. Only simulated demo credits are available.</p><button class="btn btn-primary" data-page="wallet-report">Open Wallet Report</button></div>`;
+  return dashboardShell('', content);
+}
+async function loadNotifications() {
+  try {
+    const data = await api('/api/notifications');
+    state.notifications = data.notifications || [];
+    const root = $('#notifications-list');
+    if (root) root.innerHTML = state.notifications.length ? state.notifications.map(n=>`<div class="list-row notification-row ${n.read?'':'unread'}"><span class="tx-icon">♧</span><div class="list-row-main"><strong>${escapeHtml(n.title)}</strong><p>${escapeHtml(n.body)}</p><small class="muted">${dateLabel(n.createdAt)}</small></div>${n.read?'':'<span class="progress-chip info">NEW</span>'}</div>`).join('') : '<div class="empty-state">You have no notifications yet.</div>';
+  } catch (err) { toast(err.message, 'error'); }
 }
 function adminPage() {
   const a = state.admin;
@@ -324,7 +414,14 @@ document.addEventListener('click', async event => {
   try {
     if (action === 'toggle-password') { const field = document.getElementById(target.dataset.target); if (field) { field.type = field.type === 'password' ? 'text' : 'password'; target.textContent = field.type === 'password' ? 'Show' : 'Hide'; } }
     else if (action === 'reload') { location.reload(); }
-    else if (action === 'logout') { await api('/api/auth/logout',{method:'POST'}); state.user=null;state.stats={};state.page='register';render();toast('You have logged out.'); }
+    else if (action === 'toggle-mobile-menu') { setMobileMenu(!document.body.classList.contains('mobile-menu-open')); }
+    else if (action === 'close-mobile-menu') { setMobileMenu(false); }
+    else if (action === 'copy-referral') {
+      const value = target.dataset.value || '';
+      try { await navigator.clipboard.writeText(value); toast('Invitation link copied.'); }
+      catch (_) { window.prompt('Copy this invitation link:', value); }
+    }
+    else if (action === 'logout') { setMobileMenu(false); await api('/api/auth/logout',{method:'POST'}); state.user=null;state.stats={};state.page='register';render();toast('You have logged out.'); }
     else if (action === 'post-job') postJobModal();
     else if (action === 'close-modal' || (action==='backdrop-close' && event.target===target)) closeModal();
     else if (action === 'view-job') openJob(target.dataset.id);
@@ -339,7 +436,14 @@ document.addEventListener('click', async event => {
     else if (action === 'approve-work') { const ok=confirm('Approve this delivery and release demo credits to the freelancer?');if(!ok)return;const result=await api(`/api/jobs/${target.dataset.id}/approve`,{method:'POST'});closeModal();await refreshMe();await loadMyJobs();toast(`Delivery approved. ${money(result.payout)} demo credits released.`); }
     else if (action === 'cancel-job') { if(!confirm('Cancel this open job and return its demo budget to your wallet?'))return;await api(`/api/jobs/${target.dataset.id}/cancel`,{method:'POST'});await refreshMe();await loadMyJobs();render();toast('Job cancelled and demo credits returned.'); }
     else if (action === 'terms' || action === 'privacy') { event.preventDefault();modal(action==='terms'?'Terms & Conditions':'Privacy Policy',`<div class="warning-banner">This starter includes sample policy text only. Before a public launch, replace it with reviewed legal documents for the countries where the service operates.</div><p style="line-height:1.7;color:#60736b">Use the marketplace responsibly. Do not post illegal work, request account passwords, sell artificial social engagement, manipulate platform metrics, or attempt to deceive clients. Keep communication professional and report suspicious activity to the platform administrator.</p><div class="modal-actions"><button class="btn btn-primary" data-action="close-modal">Close</button></div>`); }
-    else if (action === 'read-notifications') { await api('/api/notifications/read',{method:'POST'});closeModal();await refreshMe();render();toast('Notifications marked as read.'); }
+    else if (action === 'read-notifications') {
+      await api('/api/notifications/read',{method:'POST'});
+      closeModal();
+      await refreshMe();
+      if (state.page === 'notifications') await loadNotifications();
+      render();
+      toast('Notifications marked as read.');
+    }
     else if (action === 'delete-category') { if(!confirm('Remove this category?'))return;await api(`/api/admin/categories/${target.dataset.id}`,{method:'DELETE'});await loadAdmin();toast('Category removed.'); }
     else if (action === 'toggle-user') { const next=target.dataset.status==='active'?'suspended':'active';if(!confirm(`${next==='suspended'?'Suspend':'Activate'} this account?`))return;await api(`/api/admin/users/${target.dataset.id}/status`,{method:'PATCH',body:{status:next}});await loadAdmin();toast(`Account ${next}.`); }
     else if (action === 'adjust-credit') adjustCreditModal(target.dataset.id,target.dataset.name);
@@ -421,7 +525,8 @@ async function boot() {
       if (requestedPage === 'admin') history.replaceState({}, '', '/login');
     }
     render();
-    if (state.user && state.page === 'home') loadJobs();
+    if (state.user && state.page === 'jobs') loadJobs();
+    if (state.user && state.page === 'notifications') loadNotifications();
     if (state.user && state.page === 'admin') loadAdmin();
   } catch(err) {
     $('#app').innerHTML=`<div class="card card-pad"><h2>WorkDollar could not start</h2><p class="muted">${escapeHtml(err.message)}</p><button class="btn btn-primary" data-action="reload">Reload page</button></div>`;
@@ -437,6 +542,10 @@ window.addEventListener('popstate', () => {
   state.page = requestedPage === 'admin' && state.user.role === 'admin' ? 'admin' : 'home';
   render();
   if (state.page === 'admin') loadAdmin();
-  else loadJobs();
+  else if (state.page === 'jobs') loadJobs();
+  else if (state.page === 'my-jobs' || state.page === 'finished') loadMyJobs();
+  else if (state.page === 'wallet' || state.page === 'wallet-report') loadWallet();
+  else if (state.page === 'freelancers') loadFreelancers();
+  else if (state.page === 'notifications') loadNotifications();
 });
 boot();
