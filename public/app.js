@@ -91,6 +91,7 @@ function header() {
     `<button class="mobile-nav-item ${state.page === page || (page === 'wallet-report' && state.page === 'wallet') ? 'active' : ''}" data-page="${page}"><span class="mobile-nav-icon">${icon}</span><span>${label}</span>${extra}</button>`;
   root.innerHTML = `<div class="nav-wrap">
     <a class="brand" href="#" data-page="home"><span class="brand-mark">W</span><span>WorkDollar<small>GLOBAL MARKETPLACE</small></span></a>
+    <button class="mobile-find-job" data-page="jobs">⌕ Find Jobs</button>
     <nav class="nav-links">${links.map(([page, icon, label]) => `<button class="nav-link ${state.page === page ? 'active' : ''}" data-page="${page}">${icon} ${label}</button>`).join('')}${state.user.role === 'admin' ? `<button class="nav-link ${state.page === 'admin' ? 'active' : ''}" data-page="admin">⚙ Admin</button>` : ''}</nav>
     <div class="nav-actions">
       <button class="btn btn-primary desktop-post-job" data-action="post-job">＋ Post a Job</button>
