@@ -252,3 +252,199 @@ a { color: inherit; text-decoration: none; }
   .modal { padding:19px; }
 }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+
+
+/* Mobile member navigation drawer */
+.mobile-menu,
+.mobile-find-job,
+.mobile-nav-layer { display: none; }
+
+@media (max-width: 760px) {
+  .site-header { min-height: 66px; backdrop-filter: none; }
+  .nav-wrap {
+    min-height: 66px;
+    width: calc(100% - 22px);
+    padding: 8px 0;
+    flex-wrap: nowrap;
+    gap: 7px;
+  }
+  .brand { flex: 0 0 auto; gap: 0; }
+  .brand > span:not(.brand-mark) { display: none; }
+  .brand-mark { width: 38px; height: 38px; }
+  .nav-links { display: none !important; }
+  .mobile-find-job {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-height: 39px;
+    border: 1px solid #b8d8ce;
+    border-radius: 22px;
+    padding: 0 11px;
+    color: var(--green-dark);
+    background: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .nav-actions { margin-left: auto; gap: 6px; flex: 0 0 auto; }
+  .desktop-post-job { padding: 9px 10px; min-height: 39px; font-size: 11px; border-radius: 22px; white-space: nowrap; }
+  .desktop-notifications, .desktop-logout, .user-chip { display: none !important; }
+  .mobile-menu {
+    display: flex;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border: 1px solid #dcebe5;
+    border-radius: 13px;
+    background: #f7fbf9;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+  }
+  .mobile-menu span { display:block; width:19px; height:2px; border-radius:3px; background:var(--green-dark); }
+  .mobile-menu-open { overflow: hidden; }
+  .mobile-nav-layer {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .mobile-nav-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(18, 28, 25, .48);
+    opacity: 0;
+    transition: opacity .2s ease;
+  }
+  .mobile-nav-drawer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(86vw, 370px);
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #fff;
+    box-shadow: -14px 0 42px rgba(17, 40, 31, .16);
+    transform: translateX(102%);
+    transition: transform .24s ease;
+    padding: 18px 17px max(22px, env(safe-area-inset-bottom));
+  }
+  .mobile-menu-open .mobile-nav-layer {
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .mobile-menu-open .mobile-nav-backdrop { opacity: 1; }
+  .mobile-menu-open .mobile-nav-drawer { transform: translateX(0); }
+  .mobile-nav-head {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding: 2px 1px 18px;
+    border-bottom:1px solid #edf1ef;
+    margin-bottom:12px;
+  }
+  .mobile-nav-profile { display:flex; align-items:center; gap:11px; min-width:0; }
+  .mobile-profile-avatar {
+    flex:0 0 48px;
+    width:48px;
+    height:48px;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    background:linear-gradient(145deg,#168b72,#08614e);
+    font-weight:900;
+    font-size:16px;
+  }
+  .mobile-nav-profile strong { display:block; color:#243b34; font-size:14px; overflow-wrap:anywhere; }
+  .mobile-nav-profile small { display:block; margin-top:4px; color:#87948f; font-size:11px; }
+  .mobile-nav-close {
+    flex:0 0 36px;
+    width:36px;
+    height:36px;
+    border:0;
+    border-radius:50%;
+    background:#f4f7f5;
+    color:#687771;
+    font-size:26px;
+    line-height:1;
+  }
+  .mobile-nav-section { display:flex; flex-direction:column; gap:3px; }
+  .mobile-nav-item {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    width:100%;
+    min-height:47px;
+    border:0;
+    border-radius:11px;
+    padding:9px 11px;
+    color:#394b45;
+    background:transparent;
+    text-align:left;
+    font-size:14px;
+    font-weight:650;
+  }
+  .mobile-nav-item.active { color:#087b62; background:#eaf6f1; font-weight:800; }
+  .mobile-nav-item:active { background:#eaf6f1; }
+  .mobile-nav-icon {
+    flex:0 0 23px;
+    width:23px;
+    text-align:center;
+    color:#66776f;
+    font-size:18px;
+  }
+  .mobile-nav-item.active .mobile-nav-icon { color:#087b62; }
+  .mobile-nav-badge {
+    margin-left:auto;
+    min-width:22px;
+    height:21px;
+    padding:0 6px;
+    border-radius:20px;
+    display:grid;
+    place-items:center;
+    color:#fff;
+    background:#df5662;
+    font-size:10px;
+  }
+  .mobile-nav-note { margin-left:auto; color:#9aa6a0; font-size:10px; font-weight:600; }
+  .mobile-nav-divider { height:1px; background:#edf1ef; margin:11px 2px; }
+  .mobile-nav-item.logout-item { color:#bd5b68; margin-top:2px; }
+  .mobile-nav-item.logout-item .mobile-nav-icon { color:#bd5b68; }
+  .mobile-nav-footer {
+    margin:17px 7px 0;
+    padding-top:13px;
+    border-top:1px solid #edf1ef;
+    color:#819089;
+    font-size:11px;
+    line-height:1.6;
+  }
+  .mobile-nav-footer small { color:#a2ada8; }
+  .content-layout { grid-template-columns:1fr; }
+  .side-panel { display:none !important; }
+  .workspace-shortcuts { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .shortcut-card { min-height:132px; align-items:flex-start; text-align:left; padding:15px; cursor:pointer; }
+  .shortcut-card strong { font-size:13px; color:#30443c; }
+  .shortcut-card small { color:#7e8e86; font-size:11px; line-height:1.4; }
+  .referral-card, .payment-unavailable { max-width:560px; margin:0 auto; text-align:center; }
+  .referral-code { font-size:25px; font-weight:900; letter-spacing:2px; padding:15px; margin:12px 0; border:1px dashed #9bcdbd; border-radius:12px; background:#f2faf6; color:#087b62; }
+  .notification-row.unread { background:#f4fbf7; }
+}
+@media (max-width: 380px) {
+  .nav-wrap { width:calc(100% - 16px); gap:5px; }
+  .brand-mark { width:34px; height:34px; }
+  .mobile-find-job { min-height:36px; padding:0 8px; font-size:11px; }
+  .desktop-post-job { padding:8px 8px; min-height:36px; font-size:10px; }
+  .mobile-menu { flex-basis:38px; width:38px; height:38px; }
+}
+@media (min-width: 761px) {
+  .mobile-nav-layer { display:none !important; }
+}
