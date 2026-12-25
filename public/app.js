@@ -211,9 +211,14 @@ function loginPage() {
 }
 function countries() { return ['Bangladesh','United States','United Kingdom','India','Pakistan','United Arab Emirates','Canada','Australia','Germany','France','Saudi Arabia','Singapore','Malaysia','Indonesia','Nigeria','South Africa','Other']; }
 function dashboardShell(side, content) {
-  const sideItems = [['home','⌕','Find Jobs'],['my-jobs','▤','My Jobs'],['finished','✓','Finished Jobs'],['freelancers','♙','Freelancers'],['wallet','＄','Demo Wallet'],['profile','⚙','My Profile']];
+  const sideItems = [
+    ['home','⌂','Home'],['jobs','⌕','Find Jobs'],['my-jobs','▤','My Jobs'],
+    ['finished','✓','Finished Jobs'],['freelancers','♙','Freelancers'],['refer','🎁','Refer & Earn'],
+    ['notifications','♧','Notifications'],['wallet-report','＄','Wallet Report'],
+    ['deposit','＋','Deposit'],['withdraw','↗','Withdraw'],['settings','⚙','Settings']
+  ];
   if (state.user.role === 'admin') sideItems.push(['admin','▦','Admin Panel']);
-  return `<div class="content-layout"><aside class="card side-panel"><div class="side-title">WORKSPACE MENU</div>${sideItems.map(([page,icon,label])=>`<button class="side-link ${state.page===page?'active':''}" data-page="${page}"><span><span class="side-icon">${icon}</span>${label}</span><span>›</span></button>`).join('')}</aside><section class="main-panel">${content}</section></div>`;
+  return `<div class="content-layout"><aside class="card side-panel"><div class="side-title">WORKSPACE MENU</div>${sideItems.map(([page,icon,label])=>`<button class="side-link ${state.page===page || (page==='wallet-report'&&state.page==='wallet')?'active':''}" data-page="${page}"><span><span class="side-icon">${icon}</span>${label}</span><span>›</span></button>`).join('')}</aside><section class="main-panel">${content}</section></div>`;
 }
 function jobsPage() {
   const content = `<div class="page-head"><div><div class="eyebrow">Marketplace</div><h1 class="section-title">Available Jobs</h1><p class="section-subtitle">Discover projects and send a proposal to clients around the world.</p></div><button class="btn btn-primary" data-action="post-job">＋ Post a Job</button></div>
