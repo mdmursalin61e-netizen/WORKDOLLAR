@@ -183,7 +183,9 @@ function landingPage() {
     ['◎','Digital Marketing','Strategy, SEO & campaigns'],
     ['▣','Virtual Assistance','Research & admin support'],
     ['▤','Mobile Applications','Mobile product experiences'],
-    ['⌕','Data & Research','Insights, cleanup & reports']
+    ['⌕','Data & Research','Insights, cleanup & reports'],
+    ['♫','Audio & Voice','Audio editing & voice projects'],
+    ['◈','Business Services','Planning & business support']
   ];
   return `<div class="public-home">
     <section class="hero hero-premium">
